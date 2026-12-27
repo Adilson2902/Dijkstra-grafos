@@ -28,3 +28,13 @@ print(g.dijkstra("A", "C"))  # 5
 A fila de prioridade visita o menor custo conhecido e descarta entradas desatualizadas. O mapa de predecessores reconstrói uma rota mínima. Vértices desconhecidos e pesos negativos ou não finitos geram `ValueError`. Para um destino conhecido mas inacessível, o custo é infinito e a rota é vazia.
 
 Os [testes](test_grafos.py) incluem ciclos com peso zero, rotas sem retorno e caminhos alternativos.
+
+## Rotas de menor custo
+
+Calcule a rota de uma origem a todos os destinos. Bloqueie um vértice e veja quais viagens ficam mais caras ou impossíveis.
+
+Baixe o repositório e abra [o painel local](rotas/index.html) no navegador. O exemplo já vem preenchido. Uma ligação por linha, como 0;3;2 para origem, destino e custo. Para registrar um vértice isolado, use apenas o nome. Use **Fixar referência**, altere os parâmetros e clique em **Analisar** para comparar os indicadores.
+
+Até 500 ligações e 200 vértices. Custos não negativos com até duas casas decimais. A rota exibida corresponde à primeira encontrada no empate. O bloqueio preserva a análise original para comparação. A análise roda localmente e não altera a aplicação. Use dados fictícios. O CSV respeita a busca e a ordenação. O JSON inclui toda a entrada e os parâmetros.
+
+Para testar o cálculo com Node.js 18 ou superior, execute `node --test rotas/rotas.test.cjs`.
