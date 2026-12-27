@@ -1,95 +1,85 @@
+"""Menor caminho em grafos dirigidos, com pesos finitos não negativos."""
 from collections import defaultdict
-import random
-import heapq
-#lista de prioridade
+from heapq import heappop, heappush
+from itertools import count
+from math import inf, isfinite
+
+
 class MinHeap:
-    #construtor
+    """A ordem de inserção desempata prioridades iguais."""
+
     def __init__(self):
         self._queue = []
-        self._index = 0
-    #inserindo na lista
+        self._order = count()
+
     def insert(self, item, prioridade):
-        heapq.heappush(self._queue, (-prioridade, self._index, item))
-        self._index +=1
-    #removendo da lista
+        heappush(self._queue, (prioridade, next(self._order), item))
+
     def remove(self):
-        return heapq.heappop(self._queue)[-1]
-    #pegando o tamanho da lista
+        return heappop(self._queue)[-1]
+
     def get_length(self):
         return len(self._queue)
 
 
 class Graph:
-    #construtor para o grafo
     def __init__(self):
         self.graph = defaultdict(list)
         self.vertices = {}
 
-     #colocando aresta
-    def addaresta(self,origem,destino,custo):
-        self.graph[origem].append((destino,custo))
+    def addaresta(self, origem, destino, custo):
+        if not isfinite(custo) or custo < 0:
+            raise ValueError("O custo deve ser finito e não negativo.")
+        self.graph[origem].append((destino, custo))
         self.vertices[origem] = origem
         self.vertices[destino] = destino
 
-     #calculando menor caminho
-    def dijkstra(self,origem,destino):
-        # quantidade de vertices
-        numero_vertices = len(self.vertices)
-        #colocando todos NONE para ir trocando durante o percorrer
-        p = [ 0 for i in range(numero_vertices)]
+    def caminho(self, origem, destino):
+        """Devolve (custo, rota). Sem conexão, devolve (inf, [])."""
+        if origem not in self.vertices or destino not in self.vertices:
+            raise ValueError("Vértice desconhecido.")
+        dist = {origem: 0}
+        anterior = {}
+        pendentes = MinHeap()
+        pendentes.insert((origem, 0), 0)
+        while pendentes.get_length():
+            atual, custo = pendentes.remove()
+            if custo != dist[atual]:
+                continue
+            if atual == destino:
+                rota = [atual]
+                while rota[-1] != origem:
+                    rota.append(anterior[rota[-1]])
+                return custo, rota[::-1]
+            for vizinho, peso in self.graph.get(atual, ()):
+                novo = custo + peso
+                if novo < dist.get(vizinho, inf):
+                    dist[vizinho] = novo
+                    anterior[vizinho] = atual
+                    pendentes.insert((vizinho, novo), novo)
+        return inf, []
+
+    def dijkstra(self, origem, destino):
+        return self.caminho(origem, destino)[0]
 
 
-        #oridem sempre vai ser  0
-        p[origem] = 0
-
-        #criando a lista de prioridade
-        min_heap = MinHeap()
-        #adicionando a origem na lista
-        min_heap.insert(origem,0)
-        testando = min_heap.remove()
-        for i in self.graph[testando]:
-          teste =  random.choice(self.graph)
-
-        print(teste)
-
-        #enquanto o tamanho da lista for maior que 0
-        while min_heap.get_length()>0:
-            #remove o que já foi visitado
-            u = min_heap.remove()
-            #percorre o grafo
-            for arestas in self.graph[u]:
-                #custo da aresta e o vertice
-                v,custo = arestas
-                #relaxamento
-            if(teste == arestas):
-                    arestas = "",10000000
-            else:
-                if p[v] == 0 or p[v] > p[u] + custo:
-                    #Calculando o valor para ser atualizado
-                    p[v] = p[u] + custo
-                    #atualizando o valor final
-                    min_heap.insert(v,p[v])
-         #retorna o caminho minimo
-        return p[destino]
+def exemplo():
+    grafo = Graph()
+    for aresta in [(0, 1, 1), (0, 3, 3), (0, 4, 10), (1, 2, 5),
+                   (2, 4, 1), (3, 2, 2), (3, 4, 6)]:
+        grafo.addaresta(*aresta)
+    return grafo
 
 
-
-#Criando o grafo
-G = Graph()
-
-#adicionando as arestas ao grafo origem,destino,custo
-G.addaresta(0,1,1)
-G.addaresta(0,3,3)
-G.addaresta(0,4,10)
-G.addaresta(1,2,5)
-G.addaresta(2,4,1)
-G.addaresta(3,2,2)
-G.addaresta(3,4,6)
-
-
-
-
-comeco = int(input("Digite o Ponto de saida: "))
-inicio = int(input("Digite o Ponto de chegada: "))
-
-print(" Menor Caminho :",G.dijkstra(comeco,inicio))
+if __name__ == "__main__":
+    try:
+        inicio = int(input("Origem (0 a 4): "))
+        fim = int(input("Destino (0 a 4): "))
+        valor, rota = exemplo().caminho(inicio, fim)
+        if rota:
+            print("Custo:", valor)
+            print("Rota:", " → ".join(map(str, rota)))
+        else:
+            print("Não há caminho entre os vértices.")
+    except ValueError as erro:
+        raise SystemExit(str(erro))
