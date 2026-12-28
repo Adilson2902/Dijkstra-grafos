@@ -2,6 +2,10 @@
 
 Um grafo dirigido com cinco vértices mostra por que uma ligação direta nem sempre é a opção mais barata. De 0 até 4, a aresta direta custa 10. A rota **0 → 3 → 2 → 4** custa 6.
 
+## Simular bloqueios em Python
+
+Use `exemplo().distancias(0)` para obter todos os custos em uma única busca. A chamada `exemplo().caminho(0, 4, bloqueados=[3])` produz o desvio de custo 7 via 1 e 2 sem modificar o grafo. Destinos bloqueados ou isolados têm custo infinito. É possível incluir pontos isolados com `adicionar_vertice`. Bloquear a origem ou informar um vértice desconhecido gera `ValueError`.
+
 ## Executar
 
 O exemplo usa apenas a biblioteca padrão do Python 3.

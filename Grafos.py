@@ -34,9 +34,16 @@ class Graph:
         self.vertices[origem] = origem
         self.vertices[destino] = destino
 
-    def caminho(self, origem, destino):
-        """Devolve (custo, rota). Sem conexão, devolve (inf, [])."""
-        if origem not in self.vertices or destino not in self.vertices:
+    def adicionar_vertice(self, vertice):
+        """Registra também vértices sem conexões."""
+        self.vertices[vertice] = vertice
+
+    def _buscar(self, origem, bloqueados, parar):
+        if origem not in self.vertices or any(v not in self.vertices for v in bloqueados):
+            raise ValueError("Vértice desconhecido.")
+        if origem in bloqueados:
+            raise ValueError("A origem está bloqueada.")
+        if parar and parar[0] not in self.vertices:
             raise ValueError("Vértice desconhecido.")
         dist = {origem: 0}
         anterior = {}
@@ -46,18 +53,32 @@ class Graph:
             atual, custo = pendentes.remove()
             if custo != dist[atual]:
                 continue
-            if atual == destino:
-                rota = [atual]
-                while rota[-1] != origem:
-                    rota.append(anterior[rota[-1]])
-                return custo, rota[::-1]
+            if parar and atual == parar[0]:
+                break
             for vizinho, peso in self.graph.get(atual, ()):
+                if vizinho in bloqueados:
+                    continue
                 novo = custo + peso
                 if novo < dist.get(vizinho, inf):
                     dist[vizinho] = novo
                     anterior[vizinho] = atual
                     pendentes.insert((vizinho, novo), novo)
-        return inf, []
+        return dist, anterior
+
+    def distancias(self, origem, bloqueados=()):
+        """Um único percurso devolve custos para todos, inclusive isolados."""
+        dist, _ = self._buscar(origem, set(bloqueados), ())
+        return {v: dist.get(v, inf) for v in self.vertices}
+
+    def caminho(self, origem, destino, bloqueados=()):
+        """Devolve (custo, rota). Sem conexão, devolve (inf, [])."""
+        dist, anterior = self._buscar(origem, set(bloqueados), (destino,))
+        if destino not in dist:
+            return inf, []
+        rota = [destino]
+        while rota[-1] != origem:
+            rota.append(anterior[rota[-1]])
+        return dist[destino], rota[::-1]
 
     def dijkstra(self, origem, destino):
         return self.caminho(origem, destino)[0]
